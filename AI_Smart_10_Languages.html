@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>AI Smart</title>
+<style>
+:root{--ink:#171717;--muted:#777;--line:#e8e8e8;--soft:#f7f7f8;--accent:#171717}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+#app{min-height:100vh;display:flex;flex-direction:column;max-width:980px;margin:auto}
+header{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0;background:#fff;z-index:5}
+.brand{font-weight:750;font-size:20px;letter-spacing:-.5px}.brand span{color:#777}
+.header-actions{display:flex;gap:8px;align-items:center}
+select,.small-btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 11px;color:var(--ink)}
+main{flex:1;display:flex;flex-direction:column;padding:22px 18px 12px}
+#auth{width:min(420px,100%);margin:8vh auto;display:none}
+h1{font-size:30px;margin:0 0 8px} .sub{color:var(--muted);margin:0 0 24px}
+.field{display:block;width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:13px;margin:10px 0;background:#fff}
+.primary{border:0;background:#171717;color:#fff;border-radius:13px;padding:13px 18px;width:100%;font-weight:650;margin-top:8px}
+.linkbtn{border:0;background:none;color:#555;padding:12px}
+#chat{display:flex;flex:1;flex-direction:column;min-height:65vh}
+.welcome{text-align:center;margin:auto;max-width:620px;padding:40px 10px}
+.welcome h1{font-size:clamp(28px,5vw,40px);margin-bottom:10px}
+.welcome p{color:var(--muted);margin:0}
+#messages{width:min(760px,100%);margin:0 auto 18px;display:flex;flex-direction:column;gap:14px;flex:1}
+.message{padding:13px 16px;border-radius:18px;max-width:88%;white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere}
+.user{background:var(--soft);align-self:flex-start}.assistant{align-self:flex-end}
+.composer-wrap{position:sticky;bottom:0;background:linear-gradient(#ffffff00,#fff 18%);padding:12px 0 14px}
+.composer{width:min(760px,100%);margin:auto;border:1px solid #dedede;border-radius:22px;padding:10px 12px;box-shadow:0 4px 20px #00000008}
+textarea{width:100%;border:0;outline:0;resize:none;min-height:54px;max-height:180px;padding:8px;background:transparent;color:var(--ink)}
+.tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tool{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 11px;font-size:13px;color:#444}
+.send{margin-inline-start:auto;border:0;background:#171717;color:#fff;border-radius:50%;width:38px;height:38px;font-size:18px}
+.hint{text-align:center;color:#999;font-size:11px;margin:9px 0 0}
+#settings{display:none;position:fixed;inset:0;background:#0005;z-index:10;align-items:center;justify-content:center;padding:18px}
+.panel{background:white;border-radius:20px;padding:22px;width:min(400px,100%);box-shadow:0 15px 50px #0002}
+.panel h2{margin:0 0 16px}.panel select{width:100%;margin:8px 0 14px}
+.hidden{display:none!important}
+@media(max-width:600px){header{padding:0 12px}main{padding:12px}.message{max-width:94%}.tool{font-size:12px;padding:7px 9px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="brand">AI <span>Smart</span></div>
+  <div class="header-actions">
+    <select id="langQuick" aria-label="Language"></select>
+    <button class="small-btn" id="settingsBtn" aria-label="Settings">⚙</button>
+  </div>
+</header>
+<main>
+  <section id="auth">
+    <h1 data-i18n="welcomeTitle">مرحباً بك في AI Smart</h1>
+    <p class="sub" data-i18n="authSub">سجّل الدخول أو أنشئ حساباً للبدء.</p>
+    <input class="field" id="email" type="email" autocomplete="email" placeholder="البريد الإلكتروني">
+    <input class="field" id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+    <button class="primary" id="loginBtn" data-i18n="login">تسجيل الدخول</button>
+    <button class="linkbtn" id="signupBtn" data-i18n="signup">إنشاء حساب جديد</button>
+    <p class="hint" data-i18n="authNote">واجهة تجريبية؛ يلزم ربط خدمة تسجيل دخول فعلية قبل النشر.</p>
+  </section>
+  <section id="chat">
+    <div id="messages">
+      <div class="welcome" id="welcome">
+        <h1 data-i18n="hello">كيف يمكنني مساعدتك اليوم؟</h1>
+        <p data-i18n="welcomeText">اسأل، اكتب، ترجم، أو ابدأ فكرة جديدة.</p>
+      </div>
+    </div>
+    <div class="composer-wrap">
+      <div class="composer">
+        <textarea id="prompt" rows="2" data-i18n-placeholder="messagePlaceholder" placeholder="اكتب رسالتك هنا..."></textarea>
+        <div class="tools">
+          <button class="tool" data-tool="chat" data-i18n="chatTool">محادثة</button>
+          <button class="tool" data-tool="image" data-i18n="imageTool">صورة</button>
+          <button class="tool" data-tool="video" data-i18n="videoTool">فيديو</button>
+          <button class="tool" data-tool="translate" data-i18n="translateTool">ترجمة</button>
+          <button class="tool" data-tool="write" data-i18n="writeTool">كتابة</button>
+          <button class="tool" data-tool="code" data-i18n="codeTool">برمجة</button>
+          <button class="send" id="sendBtn" aria-label="Send">↑</button>
+        </div>
+      </div>
+      <p class="hint" data-i18n="disclaimer">قد يخطئ AI Smart. تحقّق من المعلومات المهمة.</p>
+    </div>
+  </section>
+</main>
+</div>
+<div id="settings">
+  <div class="panel">
+    <h2 data-i18n="settingsTitle">الإعدادات</h2>
+    <label for="langSettings" data-i18n="languageLabel">لغة التطبيق</label>
+    <select id="langSettings"></select>
+    <button class="primary" id="closeSettings" data-i18n="done">تم</button>
+  </div>
+</div>
+<script>
+const languages = {
+ ar:{name:"العربية",dir:"rtl",welcomeTitle:"مرحباً بك في AI Smart",authSub:"سجّل الدخول أو أنشئ حساباً للبدء.",login:"تسجيل الدخول",signup:"إنشاء حساب جديد",authNote:"واجهة تجريبية؛ يلزم ربط خدمة تسجيل دخول فعلية قبل النشر.",hello:"كيف يمكنني مساعدتك اليوم؟",welcomeText:"اسأل، اكتب، ترجم، أو ابدأ فكرة جديدة.",messagePlaceholder:"اكتب رسالتك هنا...",chatTool:"محادثة",imageTool:"صورة",videoTool:"فيديو",translateTool:"ترجمة",writeTool:"كتابة",codeTool:"برمجة",disclaimer:"قد يخطئ AI Smart. تحقّق من المعلومات المهمة.",settingsTitle:"الإعدادات",languageLabel:"لغة التطبيق",done:"تم",user:"أنت",demo:"هذه نسخة واجهة تجريبية من AI Smart. لتمكين إجابات الذكاء الاصطناعي الحقيقية، يجب ربط خادم AI آمن."},
+ en:{name:"English",dir:"ltr",welcomeTitle:"Welcome to AI Smart",authSub:"Sign in or create an account to get started.",login:"Sign in",signup:"Create account",authNote:"Demo interface; connect a real authentication service before launch.",hello:"How can I help you today?",welcomeText:"Ask, write, translate, or start a new idea.",messagePlaceholder:"Type your message here...",chatTool:"Chat",imageTool:"Image",videoTool:"Video",translateTool:"Translate",writeTool:"Writing",codeTool:"Coding",disclaimer:"AI Smart can make mistakes. Check important information.",settingsTitle:"Settings",languageLabel:"App language",done:"Done",user:"You",demo:"This is an AI Smart interface demo. Connect a secure AI backend to enable real AI responses."},
+ fr:{name:"Français",dir:"ltr",welcomeTitle:"Bienvenue sur AI Smart",authSub:"Connectez-vous ou créez un compte pour commencer.",login:"Se connecter",signup:"Créer un compte",authNote:"Interface de démonstration ; une authentification réelle doit être configurée avant le lancement.",hello:"Comment puis-je vous aider aujourd’hui ?",welcomeText:"Posez une question, écrivez, traduisez ou lancez une idée.",messagePlaceholder:"Écrivez votre message ici...",chatTool:"Discussion",imageTool:"Image",videoTool:"Vidéo",translateTool:"Traduction",writeTool:"Rédaction",codeTool:"Code",disclaimer:"AI Smart peut se tromper. Vérifiez les informations importantes.",settingsTitle:"Paramètres",languageLabel:"Langue de l’application",done:"Terminé",user:"Vous",demo:"Ceci est une démo de l’interface AI Smart. Connectez un serveur IA sécurisé pour obtenir de vraies réponses."},
+ de:{name:"Deutsch",dir:"ltr",welcomeTitle:"Willkommen bei AI Smart",authSub:"Melde dich an oder erstelle ein Konto, um zu beginnen.",login:"Anmelden",signup:"Konto erstellen",authNote:"Demo-Oberfläche; vor dem Start muss ein echter Anmeldedienst verbunden werden.",hello:"Wie kann ich dir heute helfen?",welcomeText:"Frage, schreibe, übersetze oder beginne eine neue Idee.",messagePlaceholder:"Nachricht hier eingeben...",chatTool:"Chat",imageTool:"Bild",videoTool:"Video",translateTool:"Übersetzen",writeTool:"Schreiben",codeTool:"Programmieren",disclaimer:"AI Smart kann Fehler machen. Prüfe wichtige Informationen.",settingsTitle:"Einstellungen",languageLabel:"App-Sprache",done:"Fertig",user:"Du",demo:"Dies ist eine Demo der AI-Smart-Oberfläche. Verbinde ein sicheres KI-Backend für echte KI-Antworten."},
+ es:{name:"Español",dir:"ltr",welcomeTitle:"Te damos la bienvenida a AI Smart",authSub:"Inicia sesión o crea una cuenta para comenzar.",login:"Iniciar sesión",signup:"Crear cuenta",authNote:"Interfaz de demostración; configura una autenticación real antes del lanzamiento.",hello:"¿Cómo puedo ayudarte hoy?",welcomeText:"Pregunta, escribe, traduce o empieza una idea nueva.",messagePlaceholder:"Escribe tu mensaje aquí...",chatTool:"Chat",imageTool:"Imagen",videoTool:"Vídeo",translateTool:"Traducir",writeTool:"Escritura",codeTool:"Programar",disclaimer:"AI Smart puede cometer errores. Verifica la información importante.",settingsTitle:"Ajustes",languageLabel:"Idioma de la aplicación",done:"Listo",user:"Tú",demo:"Esta es una demostración de la interfaz AI Smart. Conecta un servidor de IA seguro para activar respuestas reales."},
+ tr:{name:"Türkçe",dir:"ltr",welcomeTitle:"AI Smart’a hoş geldiniz",authSub:"Başlamak için giriş yapın veya hesap oluşturun.",login:"Giriş yap",signup:"Hesap oluştur",authNote:"Demo arayüzü; yayınlamadan önce gerçek bir kimlik doğrulama hizmeti bağlanmalıdır.",hello:"Bugün size nasıl yardımcı olabilirim?",welcomeText:"Sorun, yazın, çevirin veya yeni bir fikir başlatın.",messagePlaceholder:"Mesajınızı buraya yazın...",chatTool:"Sohbet",imageTool:"Görsel",videoTool:"Video",translateTool:"Çeviri",writeTool:"Yazma",codeTool:"Kodlama",disclaimer:"AI Smart hata yapabilir. Önemli bilgileri kontrol edin.",settingsTitle:"Ayarlar",languageLabel:"Uygulama dili",done:"Tamam",user:"Siz",demo:"Bu, AI Smart arayüz demosudur. Gerçek yapay zekâ yanıtları için güvenli bir AI sunucusu bağlayın."},
+ it:{name:"Italiano",dir:"ltr",welcomeTitle:"Benvenuto su AI Smart",authSub:"Accedi o crea un account per iniziare.",login:"Accedi",signup:"Crea account",authNote:"Interfaccia demo; configura un’autenticazione reale prima del lancio.",hello:"Come posso aiutarti oggi?",welcomeText:"Chiedi, scrivi, traduci o avvia una nuova idea.",messagePlaceholder:"Scrivi qui il tuo messaggio...",chatTool:"Chat",imageTool:"Immagine",videoTool:"Video",translateTool:"Traduci",writeTool:"Scrittura",codeTool:"Codice",disclaimer:"AI Smart può commettere errori. Verifica le informazioni importanti.",settingsTitle:"Impostazioni",languageLabel:"Lingua dell’app",done:"Fatto",user:"Tu",demo:"Questa è una demo dell’interfaccia AI Smart. Collega un backend IA sicuro per abilitare risposte reali."},
+ ru:{name:"Русский",dir:"ltr",welcomeTitle:"Добро пожаловать в AI Smart",authSub:"Войдите или создайте аккаунт, чтобы начать.",login:"Войти",signup:"Создать аккаунт",authNote:"Демонстрационный интерфейс; перед запуском подключите настоящую авторизацию.",hello:"Чем я могу помочь сегодня?",welcomeText:"Спрашивайте, пишите, переводите или начинайте новую идею.",messagePlaceholder:"Введите сообщение...",chatTool:"Чат",imageTool:"Изображение",videoTool:"Видео",translateTool:"Перевод",writeTool:"Текст",codeTool:"Код",disclaimer:"AI Smart может ошибаться. Проверяйте важную информацию.",settingsTitle:"Настройки",languageLabel:"Язык приложения",done:"Готово",user:"Вы",demo:"Это демонстрация интерфейса AI Smart. Подключите безопасный ИИ-сервер для настоящих ответов."},
+ zh:{name:"中文",dir:"ltr",welcomeTitle:"欢迎使用 AI Smart",authSub:"登录或创建账户以开始使用。",login:"登录",signup:"创建账户",authNote:"演示界面；正式发布前需要连接真实身份验证服务。",hello:"今天我能为您做些什么？",welcomeText:"提问、写作、翻译，或开始一个新想法。",messagePlaceholder:"在此输入消息...",chatTool:"聊天",imageTool:"图片",videoTool:"视频",translateTool:"翻译",writeTool:"写作",codeTool:"编程",disclaimer:"AI Smart 可能会出错。请核实重要信息。",settingsTitle:"设置",languageLabel:"应用语言",done:"完成",user:"你",demo:"这是 AI Smart 界面演示。连接安全的 AI 后端即可启用真实 AI 回复。"},
+ ja:{name:"日本語",dir:"ltr",welcomeTitle:"AI Smartへようこそ",authSub:"ログインするか、アカウントを作成してください。",login:"ログイン",signup:"アカウントを作成",authNote:"デモ画面です。公開前に実際の認証サービスを接続してください。",hello:"今日はどのようにお手伝いできますか？",welcomeText:"質問、文章作成、翻訳、新しいアイデアを始めましょう。",messagePlaceholder:"メッセージを入力...",chatTool:"チャット",imageTool:"画像",videoTool:"動画",translateTool:"翻訳",writeTool:"文章作成",codeTool:"プログラミング",disclaimer:"AI Smart は誤ることがあります。重要な情報を確認してください。",settingsTitle:"設定",languageLabel:"アプリの言語",done:"完了",user:"あなた",demo:"これは AI Smart の画面デモです。実際の AI 回答には安全な AI バックエンドの接続が必要です。"}
+};
+let currentLang = (navigator.language||"en").toLowerCase().split("-")[0];
+if(!languages[currentLang]) currentLang="en";
+let selectedTool="chat";
+const $=id=>document.getElementById(id);
+function fillSelect(sel){sel.innerHTML="";Object.entries(languages).forEach(([code,obj])=>{const o=document.createElement("option");o.value=code;o.textContent=obj.name;sel.appendChild(o)});sel.value=currentLang}
+function applyLanguage(code){if(!languages[code])return;currentLang=code;const t=languages[code];document.documentElement.lang=code;document.documentElement.dir=t.dir;document.body.dir=t.dir;
+document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(t[k])el.textContent=t[k]});
+document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{const k=el.dataset.i18nPlaceholder;if(t[k])el.placeholder=t[k]});
+fillSelect($("langQuick"));fillSelect($("langSettings"));try{localStorage.setItem("aiSmartLanguage",code)}catch(e){}
+}
+try{const saved=localStorage.getItem("aiSmartLanguage");if(saved&&languages[saved])currentLang=saved}catch(e){}
+fillSelect($("langQuick"));fillSelect($("langSettings"));applyLanguage(currentLang);
+$("langQuick").addEventListener("change",e=>applyLanguage(e.target.value));
+$("langSettings").addEventListener("change",e=>applyLanguage(e.target.value));
+$("settingsBtn").onclick=()=>{$("settings").style.display="flex";$("langSettings").value=currentLang};
+$("closeSettings").onclick=()=>$("settings").style.display="none";
+$("loginBtn").onclick=()=>alert(languages[currentLang].authNote);
+$("signupBtn").onclick=()=>alert(languages[currentLang].authNote);
+document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{selectedTool=b.dataset.tool;document.querySelectorAll("[data-tool]").forEach(x=>x.style.background=x===b?"#f1f1f1":"#fff")});
+function send(){const value=$("prompt").value.trim();if(!value)return;$("welcome").classList.add("hidden");const user=document.createElement("div");user.className="message user";user.textContent=value;$("messages").appendChild(user);$("prompt").value="";
+const reply=document.createElement("div");reply.className="message assistant";reply.textContent=languages[currentLang].demo;$("messages").appendChild(reply);window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}
+$("sendBtn").onclick=send;$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+</script>
+</body>
+</html>
