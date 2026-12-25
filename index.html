@@ -47,7 +47,7 @@ textarea{width:100%;border:0;outline:0;resize:none;min-height:54px;max-height:18
   <div class="brand">AI <span>Smart</span></div>
   <div class="header-actions">
     <select id="langQuick" aria-label="Language"></select>
-    <button class="small-btn" id="settingsBtn" aria-label="Settings">⚙</button>
+    <button class="small-btn hidden" id="logoutBtn" aria-label="Sign out">خروج</button><button class="small-btn" id="settingsBtn" aria-label="Settings">⚙</button>
   </div>
 </header>
 <main>
@@ -93,10 +93,26 @@ textarea{width:100%;border:0;outline:0;resize:none;min-height:54px;max-height:18
     <button class="primary" id="closeSettings" data-i18n="done">تم</button>
   </div>
 </div>
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD1dw8RUUwXpB-Rpo5IkLUH48w4TspRJOQ",
+  authDomain: "ai-smart-79726.firebaseapp.com",
+  projectId: "ai-smart-79726",
+  storageBucket: "ai-smart-79726.firebasestorage.app",
+  messagingSenderId: "731268455483",
+  appId: "1:731268455483:web:7426654a11786797a9d01e"
+};
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+
 const languages = {
- ar:{name:"العربية",dir:"rtl",welcomeTitle:"مرحباً بك في AI Smart",authSub:"سجّل الدخول أو أنشئ حساباً للبدء.",login:"تسجيل الدخول",signup:"إنشاء حساب جديد",authNote:"واجهة تجريبية؛ يلزم ربط خدمة تسجيل دخول فعلية قبل النشر.",hello:"كيف يمكنني مساعدتك اليوم؟",welcomeText:"اسأل، اكتب، ترجم، أو ابدأ فكرة جديدة.",messagePlaceholder:"اكتب رسالتك هنا...",chatTool:"محادثة",imageTool:"صورة",videoTool:"فيديو",translateTool:"ترجمة",writeTool:"كتابة",codeTool:"برمجة",disclaimer:"قد يخطئ AI Smart. تحقّق من المعلومات المهمة.",settingsTitle:"الإعدادات",languageLabel:"لغة التطبيق",done:"تم",user:"أنت",demo:"هذه نسخة واجهة تجريبية من AI Smart. لتمكين إجابات الذكاء الاصطناعي الحقيقية، يجب ربط خادم AI آمن."},
- en:{name:"English",dir:"ltr",welcomeTitle:"Welcome to AI Smart",authSub:"Sign in or create an account to get started.",login:"Sign in",signup:"Create account",authNote:"Demo interface; connect a real authentication service before launch.",hello:"How can I help you today?",welcomeText:"Ask, write, translate, or start a new idea.",messagePlaceholder:"Type your message here...",chatTool:"Chat",imageTool:"Image",videoTool:"Video",translateTool:"Translate",writeTool:"Writing",codeTool:"Coding",disclaimer:"AI Smart can make mistakes. Check important information.",settingsTitle:"Settings",languageLabel:"App language",done:"Done",user:"You",demo:"This is an AI Smart interface demo. Connect a secure AI backend to enable real AI responses."},
+ ar:{name:"العربية",dir:"rtl",welcomeTitle:"مرحباً بك في AI Smart",authSub:"سجّل الدخول أو أنشئ حساباً للبدء.",login:"تسجيل الدخول",signup:"إنشاء حساب جديد",authNote:"تسجيل الدخول وإنشاء الحساب يعملان عبر Firebase بالبريد الإلكتروني وكلمة المرور.",hello:"كيف يمكنني مساعدتك اليوم؟",welcomeText:"اسأل، اكتب، ترجم، أو ابدأ فكرة جديدة.",messagePlaceholder:"اكتب رسالتك هنا...",chatTool:"محادثة",imageTool:"صورة",videoTool:"فيديو",translateTool:"ترجمة",writeTool:"كتابة",codeTool:"برمجة",disclaimer:"قد يخطئ AI Smart. تحقّق من المعلومات المهمة.",settingsTitle:"الإعدادات",languageLabel:"لغة التطبيق",done:"تم",user:"أنت",demo:"هذه نسخة واجهة تجريبية من AI Smart. لتمكين إجابات الذكاء الاصطناعي الحقيقية، يجب ربط خادم AI آمن."},
+ en:{name:"English",dir:"ltr",welcomeTitle:"Welcome to AI Smart",authSub:"Sign in or create an account to get started.",login:"Sign in",signup:"Create account",authNote:"Sign-in and account creation use Firebase email and password authentication.",hello:"How can I help you today?",welcomeText:"Ask, write, translate, or start a new idea.",messagePlaceholder:"Type your message here...",chatTool:"Chat",imageTool:"Image",videoTool:"Video",translateTool:"Translate",writeTool:"Writing",codeTool:"Coding",disclaimer:"AI Smart can make mistakes. Check important information.",settingsTitle:"Settings",languageLabel:"App language",done:"Done",user:"You",demo:"This is an AI Smart interface demo. Connect a secure AI backend to enable real AI responses."},
  fr:{name:"Français",dir:"ltr",welcomeTitle:"Bienvenue sur AI Smart",authSub:"Connectez-vous ou créez un compte pour commencer.",login:"Se connecter",signup:"Créer un compte",authNote:"Interface de démonstration ; une authentification réelle doit être configurée avant le lancement.",hello:"Comment puis-je vous aider aujourd’hui ?",welcomeText:"Posez une question, écrivez, traduisez ou lancez une idée.",messagePlaceholder:"Écrivez votre message ici...",chatTool:"Discussion",imageTool:"Image",videoTool:"Vidéo",translateTool:"Traduction",writeTool:"Rédaction",codeTool:"Code",disclaimer:"AI Smart peut se tromper. Vérifiez les informations importantes.",settingsTitle:"Paramètres",languageLabel:"Langue de l’application",done:"Terminé",user:"Vous",demo:"Ceci est une démo de l’interface AI Smart. Connectez un serveur IA sécurisé pour obtenir de vraies réponses."},
  de:{name:"Deutsch",dir:"ltr",welcomeTitle:"Willkommen bei AI Smart",authSub:"Melde dich an oder erstelle ein Konto, um zu beginnen.",login:"Anmelden",signup:"Konto erstellen",authNote:"Demo-Oberfläche; vor dem Start muss ein echter Anmeldedienst verbunden werden.",hello:"Wie kann ich dir heute helfen?",welcomeText:"Frage, schreibe, übersetze oder beginne eine neue Idee.",messagePlaceholder:"Nachricht hier eingeben...",chatTool:"Chat",imageTool:"Bild",videoTool:"Video",translateTool:"Übersetzen",writeTool:"Schreiben",codeTool:"Programmieren",disclaimer:"AI Smart kann Fehler machen. Prüfe wichtige Informationen.",settingsTitle:"Einstellungen",languageLabel:"App-Sprache",done:"Fertig",user:"Du",demo:"Dies ist eine Demo der AI-Smart-Oberfläche. Verbinde ein sicheres KI-Backend für echte KI-Antworten."},
  es:{name:"Español",dir:"ltr",welcomeTitle:"Te damos la bienvenida a AI Smart",authSub:"Inicia sesión o crea una cuenta para comenzar.",login:"Iniciar sesión",signup:"Crear cuenta",authNote:"Interfaz de demostración; configura una autenticación real antes del lanzamiento.",hello:"¿Cómo puedo ayudarte hoy?",welcomeText:"Pregunta, escribe, traduce o empieza una idea nueva.",messagePlaceholder:"Escribe tu mensaje aquí...",chatTool:"Chat",imageTool:"Imagen",videoTool:"Vídeo",translateTool:"Traducir",writeTool:"Escritura",codeTool:"Programar",disclaimer:"AI Smart puede cometer errores. Verifica la información importante.",settingsTitle:"Ajustes",languageLabel:"Idioma de la aplicación",done:"Listo",user:"Tú",demo:"Esta es una demostración de la interfaz AI Smart. Conecta un servidor de IA seguro para activar respuestas reales."},
@@ -118,12 +134,43 @@ fillSelect($("langQuick"));fillSelect($("langSettings"));try{localStorage.setIte
 }
 try{const saved=localStorage.getItem("aiSmartLanguage");if(saved&&languages[saved])currentLang=saved}catch(e){}
 fillSelect($("langQuick"));fillSelect($("langSettings"));applyLanguage(currentLang);
+$("auth").style.display="block";$("chat").style.display="none";
 $("langQuick").addEventListener("change",e=>applyLanguage(e.target.value));
 $("langSettings").addEventListener("change",e=>applyLanguage(e.target.value));
 $("settingsBtn").onclick=()=>{$("settings").style.display="flex";$("langSettings").value=currentLang};
 $("closeSettings").onclick=()=>$("settings").style.display="none";
-$("loginBtn").onclick=()=>alert(languages[currentLang].authNote);
-$("signupBtn").onclick=()=>alert(languages[currentLang].authNote);
+async function authAction(mode){
+  const email=$("email").value.trim();
+  const password=$("password").value;
+  if(!email || !password){alert(currentLang==="ar"?"أدخل البريد الإلكتروني وكلمة المرور.":"Enter your email and password.");return;}
+  try{
+    if(mode==="login") await signInWithEmailAndPassword(auth,email,password);
+    else await createUserWithEmailAndPassword(auth,email,password);
+  }catch(error){
+    const messages={
+      "auth/invalid-email":"البريد الإلكتروني غير صالح.",
+      "auth/user-not-found":"لا يوجد حساب بهذا البريد.",
+      "auth/wrong-password":"كلمة المرور غير صحيحة.",
+      "auth/invalid-credential":"بيانات الدخول غير صحيحة.",
+      "auth/email-already-in-use":"هذا البريد مسجّل مسبقاً.",
+      "auth/weak-password":"كلمة المرور ضعيفة؛ استخدم 6 أحرف على الأقل.",
+      "auth/too-many-requests":"محاولات كثيرة. حاول لاحقاً."
+    };
+    alert(messages[error.code] || (currentLang==="ar"?"تعذّر إكمال العملية: ":"Could not complete the request: ")+error.message);
+  }
+}
+$("loginBtn").onclick=()=>authAction("login");
+$("signupBtn").onclick=()=>authAction("signup");
+$("logoutBtn").onclick=()=>signOut(auth).catch(e=>alert(e.message));
+onAuthStateChanged(auth,user=>{
+  $("auth").style.display=user?"none":"block";
+  $("chat").style.display=user?"flex":"none";
+  $("logoutBtn").classList.toggle("hidden",!user);
+  if(user){
+    $("email").value="";
+    $("password").value="";
+  }
+});
 document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{selectedTool=b.dataset.tool;document.querySelectorAll("[data-tool]").forEach(x=>x.style.background=x===b?"#f1f1f1":"#fff")});
 function send(){const value=$("prompt").value.trim();if(!value)return;$("welcome").classList.add("hidden");const user=document.createElement("div");user.className="message user";user.textContent=value;$("messages").appendChild(user);$("prompt").value="";
 const reply=document.createElement("div");reply.className="message assistant";reply.textContent=languages[currentLang].demo;$("messages").appendChild(reply);window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}
